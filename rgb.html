@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image RGB Picker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Image container */
+        #imageContainer {
+            position: relative;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        /* Image */
+        #image {
+            max-width: 90vw;
+            max-height: 500px;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Plus sign */
+        #marker {
+            position: absolute;
+
+            width: 20px;
+            height: 20px;
+
+            transform: translate(-50%, -50%);
+
+            pointer-events: none;
+
+            display: none;
+        }
+
+        /* Horizontal line */
+        #marker::before {
+            content: "";
+            position: absolute;
+
+            width: 20px;
+            height: 2px;
+
+            background: black;
+
+            top: 9px;
+            left: 0;
+        }
+
+        /* Vertical line */
+        #marker::after {
+            content: "";
+            position: absolute;
+
+            width: 2px;
+            height: 20px;
+
+            background: black;
+
+            top: 0;
+            left: 9px;
+        }
+
+        /* Color square */
+        #colorBox {
+            width: 150px;
+            height: 150px;
+
+            margin: 20px auto;
+
+            border: 2px solid black;
+        }
+
+        #rgb {
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+    <h2>Image RGB Color Picker</h2>
+
+    <!-- Upload -->
+    <input type="file" id="fileInput" accept="image/*">
+
+    <!-- Image container -->
+    <div id="imageContainer">
+
+        <img id="image">
+
+        <!-- Click marker -->
+        <div id="marker"></div>
+
+    </div>
+
+
+    <!-- Color -->
+    <div id="colorBox"></div>
+
+    <!-- RGB -->
+    <p id="rgb">RGB: -</p>
+
+
+    <!-- Canvas -->
+    <canvas id="canvas" hidden></canvas>
+
+
+    <script>
+
+        const fileInput =
+            document.getElementById("fileInput");
+
+        const image =
+            document.getElementById("image");
+
+        const imageContainer =
+            document.getElementById("imageContainer");
+
+        const marker =
+            document.getElementById("marker");
+
+        const canvas =
+            document.getElementById("canvas");
+
+        const ctx =
+            canvas.getContext("2d");
+
+        const colorBox =
+            document.getElementById("colorBox");
+
+        const rgbText =
+            document.getElementById("rgb");
+
+
+        // -------------------------
+        // Upload image
+        // -------------------------
+
+        fileInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (!file) return;
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+
+                image.src = reader.result;
+
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+
+        // -------------------------
+        // Prepare canvas
+        // -------------------------
+
+        image.addEventListener("load", function () {
+
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+
+            ctx.drawImage(
+                image,
+                0,
+                0
+            );
+
+            // Hide marker when new image is loaded
+            marker.style.display = "none";
+
+        });
+
+
+        // -------------------------
+        // Click image
+        // -------------------------
+
+        image.addEventListener("click", function (event) {
+
+            const rect =
+                image.getBoundingClientRect();
+
+
+            // Position on displayed image
+            const clickX =
+                event.clientX - rect.left;
+
+            const clickY =
+                event.clientY - rect.top;
+
+
+            // -------------------------
+            // Show plus sign
+            // -------------------------
+
+            marker.style.left = clickX + "px";
+            marker.style.top = clickY + "px";
+
+            marker.style.display = "block";
+
+
+            // -------------------------
+            // Convert to original pixel
+            // -------------------------
+
+            const x = Math.floor(
+                clickX *
+                image.naturalWidth /
+                rect.width
+            );
+
+            const y = Math.floor(
+                clickY *
+                image.naturalHeight /
+                rect.height
+            );
+
+
+            // -------------------------
+            // Read pixel
+            // -------------------------
+
+            const pixel =
+                ctx.getImageData(
+                    x,
+                    y,
+                    1,
+                    1
+                ).data;
+
+
+            const red = pixel[0];
+            const green = pixel[1];
+            const blue = pixel[2];
+
+
+            // -------------------------
+            // Create color
+            // -------------------------
+
+            const color =
+                `rgb(${red}, ${green}, ${blue})`;
+
+
+            // Show color
+            colorBox.style.backgroundColor =
+                color;
+
+
+            // Show RGB
+            rgbText.textContent =
+                `RGB: (${red}, ${green}, ${blue})`;
+
+        });
+
+    </script>
+
+</body>
+
+</html>
